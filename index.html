@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessAnalyzer Pro — Free Professional Chess Analysis</title>
+  <meta name="description" content="Analyze your Chess.com games for free with Stockfish engine analysis. Get accuracy scores, move classifications, and tactical insights." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <span class="logo-icon">♟</span>
+        <span class="logo-text">Chess<span class="logo-accent">Analyzer</span> Pro</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how" class="nav-link">How it works</a>
+        <a href="https://stockfishchess.org" target="_blank" class="nav-link">Stockfish</a>
+        <span class="nav-badge">Free Forever</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb1"></div>
+      <div class="hero-orb hero-orb2"></div>
+      <div class="hero-orb hero-orb3"></div>
+      <div class="hero-grid"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="tag-dot"></span>
+        Stockfish 16 · Depth 18–26 · MultiPV Analysis
+      </div>
+      <h1 class="hero-title">
+        Analyze Any Chess Game<br />
+        <span class="gradient-text">Like a Grandmaster</span>
+      </h1>
+      <p class="hero-sub">
+        Paste a Chess.com URL or your PGN — Stockfish will classify every move, calculate accuracy scores,
+        detect brilliant plays, and reveal the turning points of your game.
+      </p>
+
+      <div class="input-card" id="inputCard">
+        <div class="input-tabs">
+          <button class="tab-btn active" id="tabUrl" onclick="switchTab('url')">
+            <span class="tab-icon">🔗</span> Chess.com URL
+          </button>
+          <button class="tab-btn" id="tabPgn" onclick="switchTab('pgn')">
+            <span class="tab-icon">📋</span> Paste PGN
+          </button>
+        </div>
+
+        <div id="panelUrl" class="tab-panel active">
+          <div class="url-input-wrap">
+            <span class="url-icon">🌐</span>
+            <input type="url" id="urlInput" class="url-input"
+              placeholder="https://www.chess.com/game/live/12345678"
+              autocomplete="off" spellcheck="false" />
+          </div>
+          <p class="input-hint">Paste any public Chess.com game URL</p>
+        </div>
+
+        <div id="panelPgn" class="tab-panel">
+          <textarea id="pgnInput" class="pgn-input"
+            placeholder="[Event &quot;Live Chess&quot;]&#10;[White &quot;Player1&quot;]&#10;[Black &quot;Player2&quot;]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ..."
+            spellcheck="false"></textarea>
+          <p class="input-hint">Copy PGN from Chess.com → Share → PGN</p>
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()">
+          <span class="btn-icon">⚡</span>
+          <span id="btnText">Analyze Game</span>
+        </button>
+      </div>
+
+      <div class="features-row">
+        <div class="feat"><span>🎯</span><span>Accuracy Score</span></div>
+        <div class="feat"><span>✨</span><span>Brilliant Detection</span></div>
+        <div class="feat"><span>📈</span><span>Eval Graph</span></div>
+        <div class="feat"><span>🏆</span><span>Rating Estimate</span></div>
+        <div class="feat"><span>📖</span><span>Opening Analysis</span></div>
+        <div class="feat"><span>⚡</span><span>Critical Moments</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="progress-section" id="progressSection" style="display:none">
+    <div class="progress-card">
+      <div class="engine-visual">
+        <div class="ev-rings">
+          <div class="ev-ring ev-ring1"></div>
+          <div class="ev-ring ev-ring2"></div>
+          <div class="ev-ring ev-ring3"></div>
+        </div>
+        <div class="ev-piece">♞</div>
+      </div>
+
+      <div class="engine-badge">
+        <div class="engine-pulse"></div>
+        <span>Stockfish 16 &middot; MultiPV Analysis &middot; Depth 18–26</span>
+      </div>
+
+      <h2 class="progress-title">Analyzing Your Game</h2>
+      <p class="progress-msg" id="progressMsg">Starting engine…</p>
+
+      <div class="progress-stats-row">
+        <div class="pstat-box">
+          <div class="pstat-num" id="statPos">—</div>
+          <div class="pstat-lbl">Positions</div>
+        </div>
+        <div class="pstat-box pstat-accent">
+          <div class="pstat-num" id="statPct">0%</div>
+          <div class="pstat-lbl">Complete</div>
+        </div>
+        <div class="pstat-box">
+          <div class="pstat-num" id="statElapsed">0s</div>
+          <div class="pstat-lbl">Elapsed</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+
+      <div class="progress-steps" id="progressSteps"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="results-section" id="resultsSection" style="display:none">
+
+    <div class="game-banner" id="gameBanner"></div>
+    <div class="opening-bar" id="openingBar" style="display:none"></div>
+
+    <div class="analysis-grid">
+
+      <!-- LEFT: Board -->
+      <div class="col-board">
+        <div class="board-card">
+          <div class="board-header">
+            <span class="player-tag black-tag" id="boardPlayerBlack">Black</span>
+          </div>
+          <div class="board-wrap" id="boardWrap">
+            <canvas id="boardCanvas" width="480" height="480"></canvas>
+            <canvas id="arrowCanvas" width="480" height="480"
+              style="position:absolute;top:0;left:0;pointer-events:none"></canvas>
+          </div>
+          <div class="board-header">
+            <span class="player-tag white-tag" id="boardPlayerWhite">White</span>
+          </div>
+          <div class="board-controls">
+            <button class="ctrl-btn" onclick="goToStart()" title="Start">⏮</button>
+            <button class="ctrl-btn" onclick="prevMove()" title="Previous">◀</button>
+            <button class="ctrl-btn" id="autoPlayBtn" onclick="toggleAutoPlay()" title="Auto-play">▶</button>
+            <button class="ctrl-btn" onclick="nextMove()" title="Next">▶▶</button>
+            <button class="ctrl-btn" onclick="goToEnd()" title="End">⏭</button>
+            <button class="ctrl-btn flip-btn" onclick="flipBoard()" title="Flip board">⇅</button>
+          </div>
+          <div class="eval-bar-wrap" id="evalBarWrap">
+            <div class="eval-label-w" id="evalLabelW">50%</div>
+            <div class="eval-track">
+              <div class="eval-fill-w" id="evalFillW" style="height:50%"></div>
+            </div>
+            <div class="eval-label-b" id="evalLabelB">50%</div>
+          </div>
+        </div>
+
+        <div class="annotation-card" id="annotationCard" style="display:none">
+          <div class="annotation-badge" id="annotationBadge"></div>
+          <p class="annotation-text" id="annotationText"></p>
+          <div class="pv-line" id="pvLine"></div>
+        </div>
+      </div>
+
+      <!-- CENTRE: Move list -->
+      <div class="col-moves">
+        <div class="moves-card">
+          <div class="moves-header">
+            <h3>Move Analysis</h3>
+            <div class="moves-legend">
+              <span class="leg brilliant">!!Brilliant</span>
+              <span class="leg best">!Best</span>
+              <span class="leg excellent">!Excellent</span>
+              <span class="leg good">Good</span>
+              <span class="leg inaccuracy">?!Inaccuracy</span>
+              <span class="leg mistake">?Mistake</span>
+              <span class="leg blunder">??Blunder</span>
+            </div>
+          </div>
+          <div class="move-list-scroll">
+            <table class="move-table" id="moveTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>White</th>
+                  <th></th>
+                  <th>Black</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="moveTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Stats -->
+      <div class="col-stats">
+        <div class="stats-card">
+          <h3 class="stats-title">Accuracy</h3>
+          <div class="accuracy-row">
+            <div class="acc-gauge-wrap">
+              <canvas id="gaugeWhite" width="130" height="130"></canvas>
+              <div class="acc-center" id="accWhiteVal">—</div>
+              <div class="acc-label">White</div>
+              <div class="acc-sublabel" id="accWhiteLabel">—</div>
+            </div>
+            <div class="acc-gauge-wrap">
+              <canvas id="gaugeBlack" width="130" height="130"></canvas>
+              <div class="acc-center" id="accBlackVal">—</div>
+              <div class="acc-label">Black</div>
+              <div class="acc-sublabel" id="accBlackLabel">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <h3 class="stats-title">Move Quality</h3>
+          <div id="qualityBarsWhite" class="quality-bars"></div>
+          <hr class="stats-divider" />
+          <div id="qualityBarsBlack" class="quality-bars"></div>
+        </div>
+
+        <div class="stats-card rating-card">
+          <h3 class="stats-title">Estimated Rating</h3>
+          <div class="rating-row" id="ratingRow"></div>
+        </div>
+
+        <div class="stats-card">
+          <h3 class="stats-title">Key Statistics</h3>
+          <table class="key-stats-table" id="keyStatsTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Eval Graph -->
+    <div class="graph-section">
+      <div class="graph-card">
+        <h3 class="graph-title">Evaluation Graph</h3>
+        <div class="graph-wrap">
+          <canvas id="evalChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical Moments -->
+    <div class="moments-section" id="momentsSection" style="display:none">
+      <h3 class="section-title">⚡ Critical Moments</h3>
+      <div class="moments-grid" id="momentsGrid"></div>
+    </div>
+
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <h2 class="section-title">How ChessAnalyzer Pro Works</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <div class="how-icon">🔗</div>
+        <h4>Input Your Game</h4>
+        <p>Paste a Chess.com game URL or your PGN notation directly.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <div class="how-icon">🔬</div>
+        <h4>Engine Analysis</h4>
+        <p>Stockfish 16 analyzes every position at depth 18–26 with MultiPV for alternatives.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <div class="how-icon">📊</div>
+        <h4>Move Classification</h4>
+        <p>Every move is classified: Brilliant, Best, Excellent, Good, Inaccuracy, Mistake, or Blunder.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">4</div>
+        <div class="how-icon">🎯</div>
+        <h4>Accuracy &amp; Rating</h4>
+        <p>Win-probability-weighted accuracy score and estimated Elo rating based on 20+ factors.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERROR TOAST -->
+  <div class="toast" id="errorToast" style="display:none">
+    <span class="toast-icon">⚠</span>
+    <span id="toastMsg"></span>
+    <button onclick="hideToast()">✕</button>
+  </div>
+
+  <footer class="footer">
+    <p>ChessAnalyzer Pro · Powered by <a href="https://stockfishchess.org" target="_blank">Stockfish</a> · 100% Free · Open Source</p>
+  </footer>
+
+  <script src="/static/board.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
