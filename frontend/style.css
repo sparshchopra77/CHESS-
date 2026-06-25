@@ -1587,3 +1587,60 @@ textarea {
     height: auto !important
   }
 }
+/* ── Coach UI Additions ── */
+.coach-card {
+  position: relative;
+  overflow: visible;
+  margin-top: 20px;
+}
+
+.coach-container {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.coach-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: var(--shadow);
+  animation: bounceAvatar 2s infinite ease-in-out;
+}
+
+@keyframes bounceAvatar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.coach-message-container {
+  flex: 1;
+  background: var(--bg3);
+  padding: 16px;
+  border-radius: var(--radius);
+  position: relative;
+}
+
+.coach-message-container::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: -8px;
+  border-style: solid;
+  border-width: 8px 8px 8px 0;
+  border-color: transparent var(--bg3) transparent transparent;
+}
+
+@keyframes slideInCoach {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

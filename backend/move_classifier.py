@@ -199,7 +199,7 @@ def classify_move(
         classification = "excellent"
         symbol = "!"
         annotation = (
-            f"Excellent move in a complex position. "
+            f"The coach says: Excellent move in a complex position. "
             f"The engine slightly prefers {best_san}, but this is also very strong."
         )
 
@@ -212,7 +212,7 @@ def classify_move(
         classification = "inaccuracy"
         symbol = "?!"
         annotation = (
-            f"A slight inaccuracy. Better was {best_san}, "
+            f"The coach says: A slight inaccuracy. Better was {best_san}, "
             f"keeping {_cp_to_desc(ev_best)} advantage."
         )
 
@@ -220,7 +220,7 @@ def classify_move(
         classification = "mistake"
         symbol = "?"
         annotation = (
-            f"A mistake that gives away {_cp_to_material_desc(cp_loss)}. "
+            f"The coach says: A mistake that gives away {_cp_to_material_desc(cp_loss)}. "
             f"The correct move was {best_san}."
         )
 
@@ -339,15 +339,15 @@ def _cp_to_material_desc(cp_loss: int) -> str:
 
 def _best_annotation(move_san: str, ev_before: Optional[int]) -> str:
     if ev_before is None:
-        return f"{move_san} — the best move!"
+        return f"The coach says: {move_san} — the best move! You found the sharpest continuation."
     if ev_before > 200:
-        return f"The best move, pressing the advantage."
+        return f"The coach says: The best move, pressing the advantage. Keep up the pressure!"
     if ev_before < -200:
-        return f"The best defensive move in a tough position."
-    return f"The best move in this position!"
+        return f"The coach says: The best defensive move in a tough position. You are holding on nicely."
+    return f"The coach says: The best move in this position! Perfect calculation."
 
 
 def _good_annotation(best_san: str, cp_loss: int) -> str:
     if cp_loss <= 15:
-        return f"A solid move. {best_san} is marginally stronger."
-    return f"A good move, though {best_san} would have been slightly more precise."
+        return f"The coach says: A solid move. {best_san} is marginally stronger, but this keeps a balanced game."
+    return f"The coach says: A good move, though {best_san} would have been slightly more precise."
