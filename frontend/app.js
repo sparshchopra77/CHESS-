@@ -330,8 +330,26 @@ function renderAnnotation(move) {
   const pv = document.getElementById('pvLine');
   badge.className = 'annotation-badge cls-badge cls-' + move.classification;
   badge.textContent = clsLabel(move.classification, move.symbol);
-  text.textContent = move.annotation || '';
+
+  // Format Coach text if it contains "The coach says:"
+  let annText = move.annotation || '';
+  text.textContent = '';
+  if (annText.includes('The coach says:')) {
+    annText = annText.replace('The coach says:', '');
+    const strongEl = document.createElement('strong');
+    strongEl.textContent = 'The coach says:';
+    text.appendChild(strongEl);
+    text.appendChild(document.createTextNode(annText));
+  } else {
+    text.textContent = annText;
+  }
+
   pv.textContent = move.pv && move.pv.length ? 'Best line: ' + move.pv.slice(0, 6).join(' ') : '';
+
+  // Slide-in animation for the coach
+  card.style.animation = 'none';
+  card.offsetHeight; // trigger reflow
+  card.style.animation = 'slideInCoach 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
 }
 
 function clsLabel(cls, sym) {
